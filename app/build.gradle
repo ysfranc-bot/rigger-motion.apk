@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'id.riggerstudio.motion'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'id.riggerstudio.motion'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        // Dibuat otomatis oleh GitHub Actions (app/ci.jks). Untuk build lokal dipakai kunci debug.
+        ci {
+            storeFile file('ci.jks')
+            storePassword 'riggerstudio'
+            keyAlias 'rigger'
+            keyPassword 'riggerstudio'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig file('ci.jks').exists() ? signingConfigs.ci : signingConfigs.debug
+        }
+    }
+
+    // Aplikasi tanpa kode native: tidak perlu pemisahan ABI, APK tunggal untuk semua HP.
+    packagingOptions {
+        resources.excludes += ['META-INF/**', 'kotlin/**']
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
