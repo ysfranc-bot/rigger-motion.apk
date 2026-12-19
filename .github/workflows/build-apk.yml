@@ -16,15 +16,16 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
-      - name: Accept Android SDK Licenses & Build APK
+          gradle-version: '8.9'
+      - name: Install Android SDK 35 & Create Signing Key
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          gradle assembleDebug
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          keytool -genkey -v -keystore app/ci.jks -storepass riggerstudio -keypass riggerstudio -alias rigger -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=RiggerStudio,O=RiggerStudio,C=ID"
+      - name: Build Release APK
+        run: gradle assembleRelease --stacktrace
       - name: Prepare rigger-motion.apk
-        run: |
-          APK_FILE=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
-          cp "$APK_FILE" rigger-motion.apk
+        run: cp app/build/outputs/apk/release/app-release.apk rigger-motion.apk
       - name: Upload rigger-motion.apk
         uses: actions/upload-artifact@v4
         with:
